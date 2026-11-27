@@ -5,14 +5,30 @@ vim.opt.shell = "bash"
 
 vim.keymap.set("n", "<leader>w1", function()
 	vim.cmd("tabnew")
-	vim.cmd("term")
-	vim.cmd("sp")
-	vim.api.nvim_command('15 wincmd +')
-	vim.cmd("term")
 
-	vim.api.nvim_command('wincmd a')
+	vim.cmd("term")
+	local bufnr = vim.api.nvim_get_current_buf()
+	vim.api.nvim_buf_set_name(bufnr, "bash_git")
+
+	vim.cmd("term")
+	bufnr = vim.api.nvim_get_current_buf()
+	vim.api.nvim_buf_set_name(bufnr, "bash_app")
+
 	vim.api.nvim_command('startinsert')
 end, { desc = "[t] New tab with 2 terms" })
+
+vim.keymap.set("n", "<leader>mq", function()
+	local current_buf = vim.api.nvim_get_current_buf()
+
+	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.api.nvim_buf_is_valid(bufnr) and bufnr ~= current_buf and vim.bo[bufnr].buflisted then
+			if vim.bo[bufnr].buftype ~= "terminal" then
+				vim.cmd("bwipeout! " .. bufnr)
+			end
+		end
+	end
+	vim.notify("Cleared inactive buffers", vim.log.levels.INFO)
+end, { desc = "[q] Clear buffer list" })
 
 vim.keymap.set("v", "Y", function()
 	local start_pos = vim.fn.getpos("v")
@@ -44,7 +60,7 @@ end, { desc = "[f] Run prettier --write command to current file"})
 
 vim.keymap.set("n", "<leader>mb", function()
 	local branch_name = vim.fn.system("git branch --show-current")
-	vim.fn.setreg("+", branch_name)
+	vim.fn.setreg("+", branch_name:gsub("[\r\n]", ""))
 end, { desc = "[b] Copy Git branch name to buffer" })
 
 
