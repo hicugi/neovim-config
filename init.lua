@@ -601,6 +601,8 @@ require("lazy").setup({
             local servers = {
                 clangd = {},
 
+                ts_ls = {},
+
                 lua_ls = {
                     settings = {
                         Lua = {
