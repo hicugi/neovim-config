@@ -143,7 +143,6 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
     -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
     "tpope/vim-sleuth", -- Detect tabstop and shiftwidth automatically
-    "tpope/vim-fugitive",
 
     -- NOTE: Plugins can also be added by using a table,
     -- with the first argument being the link and the following
@@ -177,6 +176,31 @@ require("lazy").setup({
                 topdelete = { text = "‾" },
                 changedelete = { text = "~" },
             },
+            on_attach = function(bufnr)
+                local gitsigns = require("gitsigns")
+                local function map(mode, lhs, rhs, opts)
+                    opts = opts or {}
+                    opts.buffer = bufnr
+                    vim.keymap.set(mode, lhs, rhs, opts)
+                end
+
+                -- Hunk navigation: jump between changed sections
+                map("n", "]c", function()
+                    if vim.wo.diff then
+                        vim.cmd.normal({ "]c", bang = true })
+                    else
+                        gitsigns.nav_hunk("next")
+                    end
+                end, { desc = "Jump to next git [c]hange" })
+
+                map("n", "[c", function()
+                    if vim.wo.diff then
+                        vim.cmd.normal({ "[c", bang = true })
+                    else
+                        gitsigns.nav_hunk("prev")
+                    end
+                end, { desc = "Jump to previous git [c]hange" })
+            end,
         },
     },
 
@@ -246,7 +270,6 @@ require("lazy").setup({
                 { "<leader>s", group = "[S]earch" },
                 { "<leader>w", group = "[W]orkspace" },
                 { "<leader>t", group = "[T]oggle" },
-                { "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
             },
         },
     },
